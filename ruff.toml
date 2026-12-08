@@ -43,3 +43,6 @@ mypy-init-return = true
 
 [lint.pydocstyle]
 convention = "google"
+
+[lint.flake8-copyright]
+notice-rgx = "SPDX-License-Identifier: BSD-3-Clause"
