@@ -58,7 +58,10 @@ def fake_versions(monkeypatch: pytest.MonkeyPatch) -> list[VersionSpec]:
 
 
 def _write(path: Path, text: str = "{}") -> Path:
-    """Write `text` to `path`, creating parent directories. Returns the resolved path."""
+    """Write `text` to `path`, creating parent directories.
+
+    Returns the resolved path.
+    """
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(text, encoding="utf-8")
     return path.resolve()
@@ -88,7 +91,7 @@ def _tasks_by_name(tasks: list[doit_api.task]) -> dict[str, doit_api.task]:
 
 def _run_actions(task: doit_api.task) -> None:
     """Execute a task's Python actions directly, in order."""
-    for action in task.actions:
+    for action in task.actions or ():
         func, args, *rest = action
         kwargs = rest[0] if rest else {}
         func(*args, **kwargs)
@@ -100,7 +103,7 @@ def _run_actions(task: doit_api.task) -> None:
 
 def test_output_path(build_dir: Path) -> None:
     """Output goes to BUILD_DIR/<format>/<version>.odcs.yaml."""
-    assert dodo._output_path("bqn4", V51) == build_dir / "bqn4" / "5.1.odcs.yaml"
+    assert dodo.get_output_path("bqn4", V51) == build_dir / "bqn4" / "5.1.odcs.yaml"
 
 
 # ---------------------------------------------------------------------------
@@ -112,7 +115,7 @@ def test_resolve_import_relative_to_importer(formats_dir: Path) -> None:
     importer = _write(formats_dir / "fmt" / "versions" / "5.0.jsonnet")
     target = _write(formats_dir / "fmt" / "versions" / "lib.libsonnet")
 
-    assert dodo._resolve_import(importer, "lib.libsonnet") == target
+    assert dodo.resolve_jsonnet_import(importer, "lib.libsonnet") == target
 
 
 def test_resolve_import_falls_back_to_formats_base_dir(formats_dir: Path) -> None:
@@ -120,7 +123,9 @@ def test_resolve_import_falls_back_to_formats_base_dir(formats_dir: Path) -> Non
     importer = _write(formats_dir / "fmt" / "versions" / "5.0.jsonnet")
     target = _write(formats_dir / "fmt" / "common" / "whole_file.jsonnet")
 
-    assert dodo._resolve_import(importer, "fmt/common/whole_file.jsonnet") == target
+    assert (
+        dodo.resolve_jsonnet_import(importer, "fmt/common/whole_file.jsonnet") == target
+    )
 
 
 def test_resolve_import_prefers_importer_dir(formats_dir: Path) -> None:
@@ -129,7 +134,7 @@ def test_resolve_import_prefers_importer_dir(formats_dir: Path) -> None:
     local = _write(formats_dir / "fmt" / "versions" / "x.libsonnet")
     _write(formats_dir / "x.libsonnet")
 
-    assert dodo._resolve_import(importer, "x.libsonnet") == local
+    assert dodo.resolve_jsonnet_import(importer, "x.libsonnet") == local
 
 
 def test_resolve_import_normalizes_parent_references(formats_dir: Path) -> None:
@@ -137,7 +142,7 @@ def test_resolve_import_normalizes_parent_references(formats_dir: Path) -> None:
     importer = _write(formats_dir / "fmt" / "versions" / "5.0.jsonnet")
     target = _write(formats_dir / "fmt" / "common" / "base.jsonnet")
 
-    result = dodo._resolve_import(importer, "../common/base.jsonnet")
+    result = dodo.resolve_jsonnet_import(importer, "../common/base.jsonnet")
 
     assert result == target
     assert result is not None
@@ -149,7 +154,7 @@ def test_resolve_import_missing_returns_none(formats_dir: Path) -> None:
     """A path that exists in neither location resolves to None."""
     importer = _write(formats_dir / "fmt" / "versions" / "5.0.jsonnet")
 
-    assert dodo._resolve_import(importer, "nope.libsonnet") is None
+    assert dodo.resolve_jsonnet_import(importer, "nope.libsonnet") is None
 
 
 def test_resolve_import_ignores_directories(formats_dir: Path) -> None:
@@ -157,7 +162,7 @@ def test_resolve_import_ignores_directories(formats_dir: Path) -> None:
     importer = _write(formats_dir / "fmt" / "versions" / "5.0.jsonnet")
     (formats_dir / "fmt" / "versions" / "adir").mkdir()
 
-    assert dodo._resolve_import(importer, "adir") is None
+    assert dodo.resolve_jsonnet_import(importer, "adir") is None
 
 
 # ---------------------------------------------------------------------------
@@ -479,9 +484,12 @@ def test_clones_always_point_at_rendered_file(formats_dir: Path) -> None:
 
     tasks = list(dodo.create_tasks_for_pcug_file_format(root))
 
-    rendered = {t.targets[0] for t in tasks if not t.name.endswith(":_clone")}
+    rendered = {
+        t.targets[0] for t in tasks if not t.name.endswith(":_clone") and t.targets
+    }
     for task in tasks:
         if task.name.endswith(":_clone"):
+            assert task.file_dep
             assert task.file_dep[0] in rendered
 
 

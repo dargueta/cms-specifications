@@ -57,7 +57,7 @@ build = doit_api.task(
 )
 
 
-def _create_generator_for_format(format_dir: Path) -> doit_api.taskgen:
+def create_generator_for_format(format_dir: Path) -> doit_api.taskgen:
     """Create the generator task for the given format."""
 
     @doit_api.taskgen(
@@ -74,15 +74,15 @@ for _format_dir in FORMATS_BASE_DIR.iterdir():
         continue
 
     LOG.info("Processing %s", _format_dir)
-    globals()[_format_dir.stem] = _create_generator_for_format(_format_dir)
+    globals()[_format_dir.stem] = create_generator_for_format(_format_dir)
 
 
-def _output_path(format_name: str, version: VersionSpec) -> Path:
+def get_output_path(format_name: str, version: VersionSpec) -> Path:
     """Return the path of the generated ODCS file for a format and PCUG version."""
     return BUILD_DIR / format_name / f"{version}.odcs.yaml"
 
 
-def _resolve_import(importer: Path, imported: str) -> Path | None:
+def resolve_jsonnet_import(importer: Path, imported: str) -> Path | None:
     """Resolve an import path the same way Jsonnet does.
 
     Jsonnet first looks relative to the directory of the importing file, then in each
@@ -129,7 +129,7 @@ def find_jsonnet_dependencies(source: Path) -> list[Path]:
         text = current.read_text(encoding="utf-8")
         for match in _IMPORT_RE.finditer(text):
             keyword, imported = match.group(1), match.group(3)
-            resolved = _resolve_import(current, imported)
+            resolved = resolve_jsonnet_import(current, imported)
             if resolved is None:
                 LOG.warning("%s: can't resolve import %r", current, imported)
                 continue
@@ -173,7 +173,7 @@ def create_tasks_for_pcug_file_format(format_root_dir: Path) -> Iterator[doit_ap
                 format_name=format_name,
                 pcug_version=this_version,
                 source_file=schema_file,
-                target_file=_output_path(format_name, this_version),
+                target_file=get_output_path(format_name, this_version),
             )
         elif removed_sentinel_file.exists():
             LOG.debug("format=%r v%s: REMOVED", format_name, this_version)
@@ -196,8 +196,8 @@ def create_tasks_for_pcug_file_format(format_root_dir: Path) -> Iterator[doit_ap
                 format_name=format_name,
                 ancestor_version=last_defined_version,
                 this_version=this_version,
-                rendered_source_file=_output_path(format_name, last_defined_version),
-                target_file=_output_path(format_name, this_version),
+                rendered_source_file=get_output_path(format_name, last_defined_version),
+                target_file=get_output_path(format_name, this_version),
             )
         else:
             LOG.info(

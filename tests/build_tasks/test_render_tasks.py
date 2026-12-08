@@ -42,7 +42,7 @@ def test_output_is_yaml_equal_to_jsonnet_value(tmp_path: Path) -> None:
 
 
 def test_output_uses_block_style(tmp_path: Path) -> None:
-    """Non-empty mappings and sequences must be written in block style, not flow style."""
+    """Non-empty mappings and sequences must be written in block style."""
     source = tmp_path / "in.jsonnet"
     source.write_text("{ outer: { inner: [1, 2] } }", encoding="utf-8")
     output = tmp_path / "out.odcs.yaml"
@@ -53,7 +53,7 @@ def test_output_uses_block_style(tmp_path: Path) -> None:
 
 
 def test_output_key_order_matches_jsonnet_output(tmp_path: Path) -> None:
-    """Keys must appear in the order Jsonnet emits them (sorted), not reordered again."""
+    """Keys must appear in the order Jsonnet emits them (sorted)."""
     source = tmp_path / "in.jsonnet"
     source.write_text("{ zeta: 1, alpha: 2, mid: 3 }", encoding="utf-8")
     output = tmp_path / "out.odcs.yaml"
