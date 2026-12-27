@@ -35,6 +35,10 @@ setup:
 
 #---------------------------------------------------------------------------------------
 # Handle dependencies
+.PHONY: upgrade
+upgrade:
+	$(MAKE) pin -W dev-requirements.in -W test-requirements.in -W requirements.in
+
 .PHONY: pin
 pin: dev-requirements.txt test-requirements.txt requirements.txt
 	pip-sync $^
