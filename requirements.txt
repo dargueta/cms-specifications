@@ -33,6 +33,14 @@ jsonnet==0.22.0 \
     --hash=sha256:f13c60dc93d682bdcd63f4db368ea6e7e6e9ef9d2efb5bcd1b8dd78818d4fa7d \
     --hash=sha256:f52e8aebcedace2ecc0eeebbd10a18fd3fb2d66ada892acec571a8119eff5087
     # via -r requirements.in
+jsonpath-ng==1.18.0 \
+    --hash=sha256:9ac6c390bb4119d82504c047d430fb8785cb135458e5a1c2874a4246fa900f6a \
+    --hash=sha256:ea3d8ccfa32f16061d78faaae4a159078817a11be64ddd46481f4ff36d2b5be4
+    # via -r requirements.in
+jsonupdate-ng==1.0.3 \
+    --hash=sha256:a8f1bf346de8c9c308a83627e88d5443a01554cba5849fd008fcf2bbafa33fea \
+    --hash=sha256:f77ea275c542184181eb7aa7536f322622ee2e01559aaef3bf8eb728cb260ec1
+    # via -r requirements.in
 open-data-contract-standard==3.2.0 \
     --hash=sha256:37589b1e98ea519de51366e0efc2e02dbc87e1da68f07fd9385e49ab5df76763 \
     --hash=sha256:a7e05dfc52b94a77b54f81a9033dd7a718133cf37bf66f3eb7d0eefd2fd33d4f

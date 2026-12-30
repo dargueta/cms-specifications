@@ -5,15 +5,20 @@
 from __future__ import annotations
 
 import json
+from collections.abc import Mapping
 from typing import TYPE_CHECKING
 
 import _jsonnet
+from jsonupdate_ng import jsonupdate_ng
 from ruamel.yaml import YAML
 
 
 if TYPE_CHECKING:
     from collections.abc import Iterable
+    from collections.abc import MutableMapping
+    from collections.abc import Sequence
     from pathlib import Path
+    from typing import Any
 
 
 def run_render_jsonnet(
@@ -35,9 +40,33 @@ def run_render_jsonnet(
     )
     data = json.loads(result)
 
+    if "__patch__" in data:
+        apply_jsonpath_patch(data, data.pop("__patch__"))
+
     yaml = YAML()
     yaml.default_flow_style = False
 
     output.parent.mkdir(parents=True, exist_ok=True)
     with output.open("w", encoding="utf-8") as fd:
         yaml.dump(data, fd)
+
+
+def apply_jsonpath_patch(
+    data: MutableMapping[str, Any],
+    changes: Sequence[Mapping[str, Any]] | Mapping[str, Any],
+) -> None:
+    """Apply a patch or sequence of patches to ``data`` using ``jsonupdate_ng``.
+
+    Arguments:
+        data:
+            The mapping to update in place.
+        changes:
+            A map or ordered iterable of maps giving the changes to apply to ``data``.
+            The changes must be specified in accordance with the jsonupdate_ng library's
+            documentation.
+    """
+    if isinstance(changes, Mapping):
+        jsonupdate_ng.updateJson(data, changes)
+    else:
+        for change in changes:
+            jsonupdate_ng.updateJson(data, change)
