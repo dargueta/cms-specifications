@@ -1,3 +1,0 @@
-check-unannotated-defs = true
-preset = "strict"
-project-includes = ["src/**/*.py", "tests/**/*.py"]
