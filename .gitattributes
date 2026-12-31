@@ -1,2 +1,2 @@
 *.pdf binary
-*requirements.txt -diff binary
+go.sum -diff binary
